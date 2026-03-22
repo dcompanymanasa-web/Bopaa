@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>System UI Not Responding</title>
+    <style>
+        :root {
+            --samsung-blue: #1259c3;
+            --system-red: #ff3b30;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            color: #fff;
+            font-family: 'Roboto', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        /* Initial hidden trigger screen */
+        #trigger-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000;
+            z-index: 100;
+            cursor: pointer;
+        }
+
+        .trigger-text {
+            color: #555;
+            font-size: 14px;
+            animation: pulse 2s infinite;
+        }
+
+        /* Main Error Screen */
+        #error-screen {
+            display: none;
+            flex-direction: column;
+            padding: 24px;
+            box-sizing: border-box;
+            height: 100%;
+            justify-content: flex-start;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            margin-top: 20px;
+        }
+
+        .warning-icon {
+            width: 32px;
+            height: 32px;
+            fill: var(--system-red);
+            margin-right: 12px;
+        }
+
+        .title {
+            color: var(--system-red);
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .mono-text {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            color: #00ff00;
+            margin-bottom: 24px;
+            line-height: 1.5;
+            opacity: 0.8;
+            word-wrap: break-word;
+        }
+
+        .main-message {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #e0e0e0;
+        }
+
+        .instructions {
+            background-color: #1a1a1a;
+            border-left: 4px solid var(--samsung-blue);
+            padding: 16px;
+            margin-bottom: auto;
+        }
+
+        .instructions h3 {
+            margin-top: 0;
+            font-size: 14px;
+            color: var(--samsung-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+
+        .instructions li {
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .bottom-warning {
+            font-size: 12px;
+            color: #888;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-power-off {
+            background-color: #fff;
+            color: #000;
+            border: none;
+            border-radius: 24px;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            max-width: 300px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.1s;
+        }
+
+        .btn-power-off:active {
+            transform: scale(0.96);
+            background-color: #ccc;
+        }
+
+        /* Fake Black Screen for "Shutdown" */
+        #black-screen {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            z-index: 999;
+            cursor: none;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { opacity: 0.3; }
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+
+        .glitch-text {
+            animation: glitch 0.2s 3;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Tap to trigger full screen without alerting the user -->
+    <div id="trigger-screen">
+        <div class="trigger-text">Tap to initialize display calibration</div>
+    </div>
+
+    <!-- The Fake Error Screen -->
+    <div id="error-screen">
+        <div class="header">
+            <svg class="warning-icon" viewBox="0 0 24 24">
+                <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+            </svg>
+            <div class="title">CRITICAL SYSTEM FAILURE</div>
+        </div>
+
+        <div class="mono-text" id="console-text">
+            [BOOT] Verifying filesystem... OK<br>
+            [BOOT] Mounting partitions... OK<br>
+            [ERR!] Kernel panic - not syncing: Fatal exception in interrupt<br>
+            [ERR!] Process: com.samsung.android.biometrics.sleep_mgr<br>
+            [WARN] Exception Code: 0x8BADF00D (ERR_USER_OVERFATIGUE)<br>
+            [SYS] Initiating emergency hardware protection...
+        </div>
+
+        <div class="main-message">
+            <strong>Device Warning:</strong> The neural processing unit has detected irregular user biometric patterns consistent with severe sleep deprivation. <br><br>
+            Continuing to operate this device may result in permanent damage to the user's circadian rhythm and catastrophic overheating of the display controller.
+        </div>
+
+        <div class="instructions">
+            <h3>Required Action</h3>
+            <ol>
+                <li>Power off this device immediately using the button below.</li>
+                <li>Leave this device vacant for a minimum of 8 hours.</li>
+                <li>Do not attempt a cold reboot until tomorrow morning.</li>
+            </ol>
+        </div>
+
+        <div class="bottom-warning">
+            Bypassing this protocol will trigger a hard factory reset to prevent further hardware degradation.
+        </div>
+
+        <div class="btn-container">
+            <button class="btn-power-off" id="power-off-btn">Power Off Device</button>
+        </div>
+    </div>
+
+    <!-- Black screen to simulate shutdown -->
+    <div id="black-screen"></div>
+
+    <script>
+        const triggerScreen = document.getElementById('trigger-screen');
+        const errorScreen = document.getElementById('error-screen');
+        const blackScreen = document.getElementById('black-screen');
+        const powerOffBtn = document.getElementById('power-off-btn');
+        const titleText = document.querySelector('.title');
+
+        // Prevent context menu (right click/long press)
+        window.addEventListener('contextmenu', e => e.preventDefault());
+
+        // Function to request full screen
+        function openFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch(()=>{});
+            } else if (elem.webkitRequestFullscreen) { /* Safari */
+                elem.webkitRequestFullscreen().catch(()=>{});
+            } else if (elem.msRequestFullscreen) { /* IE11 */
+                elem.msRequestFullscreen().catch(()=>{});
+            }
+        }
+
+        // Trigger the prank on first tap
+        triggerScreen.addEventListener('click', () => {
+            openFullscreen();
+            
+            // Hide trigger, show error
+            triggerScreen.style.display = 'none';
+            errorScreen.style.display = 'flex';
+
+            // Add a small delay for a "glitch" effect on the title
+            setTimeout(() => {
+                titleText.classList.add('glitch-text');
+            }, 500);
+            
+            // Randomly glitch the text again later
+            setInterval(() => {
+                titleText.classList.remove('glitch-text');
+                void titleText.offsetWidth; // trigger reflow
+                titleText.classList.add('glitch-text');
+            }, 4500);
+        });
+
+        // Simulate shutdown
+        powerOffBtn.addEventListener('click', () => {
+            // "Shut down" the screen
+            blackScreen.style.display = 'block';
+            errorScreen.style.display = 'none';
+            
+            // Attempt to keep it in fullscreen
+            openFullscreen();
+
+            // Try to vibrate if the device supports it
+            if (navigator.vibrate) {
+                navigator.vibrate([100, 50, 100, 50, 500]);
+            }
+        });
+    </script>
+</body>
+</html>
+
